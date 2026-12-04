@@ -62,7 +62,7 @@ extension IETF.RFC.`2231`.Parameters {
         } catch {
             throw .invalidCharset(name)
         }
-        return (charset, try? IETF.RFC.`5646`.Tag(parts[1]), String(parts[2]))
+        return (charset, IETF.RFC.`2231`.Charset.language(parts[1]), String(parts[2]))
     }
 
     private static func octets(
