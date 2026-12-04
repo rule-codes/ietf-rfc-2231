@@ -15,6 +15,7 @@ extension IETF.RFC.`2231`.Parameter.Section {
                 throw .invalidSectionNumber(attribute)
             }
             self.init(name: String(parts[0]), number: number, isExtended: isExtended, value: value)
+
         default:
             self.init(name: stem, number: nil, isExtended: isExtended, value: value)
         }

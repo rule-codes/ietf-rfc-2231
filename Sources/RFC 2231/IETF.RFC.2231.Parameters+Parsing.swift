@@ -85,6 +85,7 @@ extension IETF.RFC.`2231`.Parameters {
                 }
                 octets.append(Byte(bitPattern: octet))
                 position += 3
+
             default:
                 octets.append(bytes[position])
                 position += 1
