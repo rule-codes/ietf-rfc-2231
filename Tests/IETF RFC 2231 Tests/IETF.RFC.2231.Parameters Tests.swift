@@ -1,7 +1,7 @@
 import Byte
 import IETF_RFC_2231
-import RFC_2045
-import RFC_5646
+import IETF_RFC_2045
+import IETF_RFC_5646
 import Testing
 
 enum `IETF.RFC.2231.Parameters Tests` {}

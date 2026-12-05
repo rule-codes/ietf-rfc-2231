@@ -1,8 +1,8 @@
 import ASCII
 import Byte
-import RFC_2045
+import IETF_RFC_2045
 import IETF_RFC_4648
-import RFC_5646
+import IETF_RFC_5646
 
 extension IETF.RFC.`2231`.Parameters {
 
