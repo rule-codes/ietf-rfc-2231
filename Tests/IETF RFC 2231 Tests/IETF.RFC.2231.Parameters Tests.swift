@@ -1,6 +1,6 @@
 import Byte
+import IETF_RFC_2231
 import RFC_2045
-import RFC_2231
 import RFC_5646
 import Testing
 
