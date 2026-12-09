@@ -1,6 +1,6 @@
 # ietf-rfc-2231
 
-Use this package when you read MIME header parameters, such as a `filename` in Content-Disposition, that may be split into numbered sections or carry a character set and language. Pass the raw name and value pairs to `IETF.RFC.`2231`.Parameters` and look parameters up by name. Values come back as octets with their declared charset, and turning them into text is left to you. To split the language from an encoded word's charset, as in `US-ASCII*EN`, use `IETF.RFC.`2231`.Charset`. For the encoded words themselves, use swift-rfc-2047.
+Use this package when you read MIME header parameters, such as a `filename` in Content-Disposition, that may be split into numbered sections or carry a character set and language. Pass the raw name and value pairs to `IETF.RFC.`2231`.Parameters` and look parameters up by name. Values come back as octets with their declared charset, and turning them into text is left to you. To split the language from an encoded word's charset, as in `US-ASCII*EN`, use `IETF.RFC.`2231`.Charset`. For the encoded words themselves, use ietf-rfc-2047.
 
 ## Laws
 
