@@ -4,10 +4,19 @@ import IETF_RFC_5646
 extension IETF.RFC.`2231`.Charset {
 
     public init(_ charset: IETF.RFC.`2045`.Charset) {
-        let parts = charset.description.split(separator: "*", maxSplits: 1)
+        let text = charset.description
+        guard let star = text.firstIndex(of: "*"), star != text.startIndex else {
+            self.init(name: charset, language: nil)
+            return
+        }
+        let rest = text[text.index(after: star)...]
+        guard !rest.isEmpty else {
+            self.init(name: charset, language: nil)
+            return
+        }
         self.init(
-            name: parts.count == 2 ? IETF.RFC.`2045`.Charset(__unchecked: (), rawValue: String(parts[0])) : charset,
-            language: parts.count == 2 ? Self.language(parts[1]) : nil
+            name: IETF.RFC.`2045`.Charset(__unchecked: (), rawValue: String(text[..<star])),
+            language: Self.language(rest)
         )
     }
 
