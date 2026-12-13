@@ -39,7 +39,7 @@
                 (name: "filename*1", value: ".pdf"),
             ]
             Self.record("IETF.RFC.`2231`.Parameters.init(_:)", expected: 27) {
-                Benchmark.consume(try? IETF.RFC.`2231`.Parameters(attributes))
+                do { Benchmark.consume(try IETF.RFC.`2231`.Parameters(attributes)) } catch {}
             }
         }
 
