@@ -7,13 +7,13 @@ import IETF_RFC_5646
 extension IETF.RFC.`2231`.Parameters {
 
     public init(_ attributes: some Swift::Sequence<(name: String, value: String)>) throws(IETF.RFC.`2231`.Parameter.Error) {
-        var sections: [IETF.RFC.`2231`.Parameter.Section] = []
-        for attribute in attributes {
-            sections.append(try IETF.RFC.`2231`.Parameter.Section(attribute: attribute.name, value: attribute.value))
+        let sections = try attributes.map { attribute throws(IETF.RFC.`2231`.Parameter.Error) in
+            try IETF.RFC.`2231`.Parameter.Section(attribute: attribute.name, value: attribute.value)
         }
+        let grouped = Dictionary(grouping: sections, by: \.name)
         var values: [String: IETF.RFC.`2231`.Parameter] = [:]
-        for name in Set(sections.map(\.name)) {
-            values[name] = try Self.parameter(name, sections.filter { $0.name == name })
+        for (name, group) in grouped {
+            values[name] = try Self.parameter(name, group)
         }
         self.init(values: values)
     }
@@ -31,9 +31,12 @@ extension IETF.RFC.`2231`.Parameters {
             !numbered.isEmpty
             ? numbered
             : [sections.first { $0.isExtended } ?? sections[sections.startIndex]]
+        let sectionCounts = chosen.reduce(into: [Int: Int]()) { counts, section in
+            if let number = section.number { counts[number, default: 0] += 1 }
+        }
         for (expected, section) in chosen.enumerated() where section.number != nil {
             guard section.number == expected else {
-                throw chosen.filter({ $0.number == section.number }).count > 1
+                throw (section.number.flatMap { sectionCounts[$0] } ?? 0) > 1
                     ? IETF.RFC.`2231`.Parameter.Error.duplicateSection(name)
                     : IETF.RFC.`2231`.Parameter.Error.missingSection(name)
             }
