@@ -1,12 +1,34 @@
 # ietf-rfc-2231
 
-Use this package when you read MIME header parameters, such as a `filename` in Content-Disposition, that may be split into numbered sections or carry a character set and language. Pass the raw name and value pairs to `IETF.RFC.`2231`.Parameters` and look parameters up by name. Values come back as octets with their declared charset, and turning them into text is left to you. To split the language from an encoded word's charset, as in `US-ASCII*EN`, use `IETF.RFC.`2231`.Charset`. For the encoded words themselves, use ietf-rfc-2047.
+Use this package when you read MIME header parameters, such as a filename in Content-Disposition, that may be split into numbered sections or carry a character set and language.
 
-## Laws
+Class: standard.
 
-- Parameter names are case-insensitive. Names are stored lowercased, and lookup lowercases the name it is given.
-- Numbered sections such as `URL*0` and `URL*1` are joined in number order, whatever order they arrive in. The numbers must run from 0 without a gap, or parsing fails with `IETF.RFC.`2231`.Parameter.Error.missingSection(_:)`. A number given twice fails with `IETF.RFC.`2231`.Parameter.Error.duplicateSection(_:)`, and a number with a leading zero fails with `IETF.RFC.`2231`.Parameter.Error.invalidSectionNumber(_:)`.
-- When a parameter has numbered sections, they are used and any unnumbered form is ignored. Otherwise the extended form `name*` is used over the plain form `name`.
-- The charset and language come only from the first section, which must hold two `'` delimiters, as in `us-ascii'en-us'...`. A blank charset or language is nil.
-- Only extended sections, those whose name ends in `*`, are percent-decoded. A `%` must be followed by two hexadecimal digits. Decoded octets outside ASCII are kept as they are. Plain sections are taken as their UTF-8 bytes, and extended and plain sections may be mixed in one value.
-- Values are used exactly as given. Quotes around a plain value are not removed.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/ietf-rfc-2231", branch: "main")`
+- `.product(name: "IETF RFC 2231", package: "ietf-rfc-2231")`
+
+## Products
+
+- `IETF RFC 2231` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### IETF_RFC_2231
+
+- `IETF.RFC.2231` (enum)
+- `IETF.RFC.2231.Charset` (struct)
+- `IETF.RFC.2231.Parameter` (struct)
+- `IETF.RFC.2231.Parameter.Error` (enum)
+- `IETF.RFC.2231.Parameters` (struct)
