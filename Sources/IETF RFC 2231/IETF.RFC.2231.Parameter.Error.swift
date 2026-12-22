@@ -1,6 +1,6 @@
 extension IETF.RFC.`2231`.Parameter {
 
-    public enum Error: Swift.Error, Sendable, Equatable {
+    public enum Error: Swift.Error, Equatable {
 
         case invalidSectionNumber(String)
 
@@ -15,3 +15,5 @@ extension IETF.RFC.`2231`.Parameter {
         case invalidPercentEncoding(String)
     }
 }
+
+extension IETF.RFC.`2231`.Parameter.Error: Swift.Hashable {}

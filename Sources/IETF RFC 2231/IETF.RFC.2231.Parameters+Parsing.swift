@@ -26,21 +26,17 @@ extension IETF.RFC.`2231`.Parameters {
         _ name: String,
         _ sections: [IETF.RFC.`2231`.Parameter.Section]
     ) throws(IETF.RFC.`2231`.Parameter.Error) -> IETF.RFC.`2231`.Parameter {
-        let numbered = sections.filter { $0.number != nil }.sorted { ($0.number ?? 0) < ($1.number ?? 0) }
+        let numbered = sections.compactMap { section in section.number.map { (number: $0, section: section) } }
+            .sorted { $0.number < $1.number }
+        for (expected, entry) in numbered.enumerated() where entry.number != expected {
+            throw numbered.count { $0.number == entry.number } > 1
+                ? IETF.RFC.`2231`.Parameter.Error.duplicateSection(name)
+                : IETF.RFC.`2231`.Parameter.Error.missingSection(name)
+        }
         let chosen: [IETF.RFC.`2231`.Parameter.Section] =
             !numbered.isEmpty
-            ? numbered
+            ? numbered.map(\.section)
             : [sections.first { $0.isExtended } ?? sections[sections.startIndex]]
-        let sectionCounts = chosen.reduce(into: [Int: Int]()) { counts, section in
-            if let number = section.number { counts[number, default: 0] += 1 }
-        }
-        for (expected, section) in chosen.enumerated() where section.number != nil {
-            guard section.number == expected else {
-                throw (section.number.flatMap { sectionCounts[$0] } ?? 0) > 1
-                    ? IETF.RFC.`2231`.Parameter.Error.duplicateSection(name)
-                    : IETF.RFC.`2231`.Parameter.Error.missingSection(name)
-            }
-        }
         let first = chosen[chosen.startIndex]
         let (charset, language, head) =
             try first.isExtended ? Self.initial(first.value, name: name) : (nil, nil, first.value)
