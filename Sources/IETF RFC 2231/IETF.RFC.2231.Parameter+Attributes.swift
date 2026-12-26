@@ -1,7 +1,5 @@
-import ASCII
 import Byte
 import IETF_RFC_2045
-import IETF_RFC_4648
 import IETF_RFC_5646
 
 extension IETF.RFC.`2231`.Parameter {
@@ -33,8 +31,8 @@ extension IETF.RFC.`2231`.Parameter {
         if Self.isAttributeCharacter(unit) {
             return String(Character(Unicode.Scalar(unit)))
         }
-        let digits: [ASCII.Code] = IETF.RFC.`4648`.Base16.encode([octet], case: .upper)
-        return "%" + String(decoding: digits.lazy.map(\.underlying), as: UTF8.self)
+        let digits = String(unit, radix: 16, uppercase: true)
+        return unit < 0x10 ? "%0" + digits : "%" + digits
     }
 
     private static func isAttributeCharacter(_ unit: UInt8) -> Bool {

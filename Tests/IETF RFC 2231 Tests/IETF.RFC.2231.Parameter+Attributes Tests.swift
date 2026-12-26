@@ -29,6 +29,13 @@ extension `IETF.RFC.2231.Parameter Attributes Tests`.Test.Unit {
         #expect(attributes.map(\.value) == ["UTF-8''%C3%A9%20%27a%27%2A%25.txt"])
     }
 
+    @Test
+    func `an octet below sixteen keeps its leading zero`() {
+        let attributes = `IETF.RFC.2231.Parameter Attributes Tests`.Test.parameter("\t\r\n").attributes
+
+        #expect(attributes.map(\.value) == ["UTF-8''%09%0D%0A"])
+    }
+
     @Test(arguments: [String(repeating: "日本語", count: 30), String(repeating: "a", count: 200)])
     func `a long value is split into numbered sections that read back`(value: String) throws {
         let original = `IETF.RFC.2231.Parameter Attributes Tests`.Test.parameter(value)
