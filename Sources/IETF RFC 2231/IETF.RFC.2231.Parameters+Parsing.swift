@@ -73,7 +73,7 @@ extension IETF.RFC.`2231`.Parameters {
         to octets: inout [Byte]
     ) throws(IETF.RFC.`2231`.Parameter.Error) {
         guard isExtended else {
-            octets.append(contentsOf: value.utf8.lazy.map(Byte.init(bitPattern:)))
+            octets.append(utf8: value)
             return
         }
         octets.reserveCapacity(value.utf8.count)
