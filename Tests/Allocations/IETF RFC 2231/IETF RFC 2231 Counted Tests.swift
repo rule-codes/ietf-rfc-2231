@@ -38,7 +38,7 @@
                 (name: "filename*0*", value: "iso-8859-1'en'caf%E9"),
                 (name: "filename*1", value: ".pdf"),
             ]
-            Self.record("IETF.RFC.`2231`.Parameters.init(_:)", expected: 27) {
+            Self.record("IETF.RFC.`2231`.Parameters.init(_:)", expected: 20) {
                 do { Benchmark.consume(try IETF.RFC.`2231`.Parameters(attributes)) } catch {}
             }
         }
