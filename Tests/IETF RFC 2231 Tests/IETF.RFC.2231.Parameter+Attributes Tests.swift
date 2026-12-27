@@ -45,4 +45,11 @@ extension `IETF.RFC.2231.Parameter Attributes Tests`.Test.Unit {
         #expect(attributes.allSatisfy { $0.value.utf8.count <= 60 })
         #expect(try IETF.RFC.`2231`.Parameters(attributes)["filename"]?.value == original.value)
     }
+
+    @Test
+    func `an absent charset and language leave their places empty`() {
+        let parameter = IETF.RFC.`2231`.Parameter(name: "x", charset: nil, language: nil, value: [Byte](utf8: "a b"))
+
+        #expect(parameter.attributes.map(\.value) == ["''a%20b"])
+    }
 }

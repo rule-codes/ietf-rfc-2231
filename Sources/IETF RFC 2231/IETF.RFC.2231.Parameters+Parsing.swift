@@ -33,18 +33,20 @@ extension IETF.RFC.`2231`.Parameters {
                 ? IETF.RFC.`2231`.Parameter.Error.duplicateSection(name)
                 : IETF.RFC.`2231`.Parameter.Error.missingSection(name)
         }
-        let chosen: [IETF.RFC.`2231`.Parameter.Section] =
-            !numbered.isEmpty
-            ? numbered.map(\.section)
-            : [sections.first { $0.isExtended } ?? sections[sections.startIndex]]
-        let first = chosen[chosen.startIndex]
-        let (charset, language, head) =
-            try first.isExtended ? Self.initial(first.value, name: name) : (nil, nil, first.value)
-        var value = try Self.octets(head, isExtended: first.isExtended, name: name)
-        for section in chosen.dropFirst() {
-            value += try Self.octets(section.value, isExtended: section.isExtended, name: name)
+        let plain = sections.prefix(1)
+        let extended = sections.drop { !$0.isExtended }.prefix(1)
+        let chosen = numbered.isEmpty ? Array(extended.isEmpty ? plain : extended) : numbered.map(\.section)
+        var charset: IETF.RFC.`2045`.Charset?
+        var language: IETF.RFC.`5646`.Tag?
+        var octets: [Byte] = []
+        for section in chosen {
+            var text = section.value
+            if section.isExtended, section.number ?? 0 == 0 {
+                (charset, language, text) = try Self.initial(text, name: name)
+            }
+            try Self.append(text, isExtended: section.isExtended, name: name, to: &octets)
         }
-        return IETF.RFC.`2231`.Parameter(name: name, charset: charset, language: language, value: value)
+        return IETF.RFC.`2231`.Parameter(name: name, charset: charset, language: language, value: octets)
     }
 
     private static func initial(
@@ -64,33 +66,30 @@ extension IETF.RFC.`2231`.Parameters {
         return (charset, IETF.RFC.`2231`.Charset.language(parts[1]), String(parts[2]))
     }
 
-    private static func octets(
+    private static func append(
         _ value: String,
         isExtended: Bool,
-        name: String
-    ) throws(IETF.RFC.`2231`.Parameter.Error) -> [Byte] {
-        let bytes = value.utf8.map(Byte.init(bitPattern:))
-        guard isExtended else { return bytes }
-        var octets: [Byte] = []
-        octets.reserveCapacity(bytes.count)
-        var position = bytes.startIndex
-        while position < bytes.endIndex {
-            switch bytes[position].bitPattern {
-            case 0x25:
-                guard position + 2 < bytes.endIndex,
-                    let octet = Self.hexadecimal(bytes[position + 1], bytes[position + 2])
-                else {
-                    throw .invalidPercentEncoding(name)
-                }
-                octets.append(Byte(bitPattern: octet))
-                position += 3
-
-            default:
-                octets.append(bytes[position])
-                position += 1
-            }
+        name: String,
+        to octets: inout [Byte]
+    ) throws(IETF.RFC.`2231`.Parameter.Error) {
+        guard isExtended else {
+            octets.append(contentsOf: value.utf8.lazy.map(Byte.init(bitPattern:)))
+            return
         }
-        return octets
+        octets.reserveCapacity(value.utf8.count)
+        var units = value.utf8.makeIterator()
+        while let unit = units.next() {
+            guard unit == 0x25 else {
+                octets.append(Byte(bitPattern: unit))
+                continue
+            }
+            guard let high = units.next(), let low = units.next(),
+                let octet = Self.hexadecimal(Byte(bitPattern: high), Byte(bitPattern: low))
+            else {
+                throw .invalidPercentEncoding(name)
+            }
+            octets.append(Byte(bitPattern: octet))
+        }
     }
 
     private static func hexadecimal(_ high: Byte, _ low: Byte) -> UInt8? {

@@ -112,6 +112,22 @@ extension `IETF.RFC.2231.Parameters Tests`.Test.`Edge Case` {
         }
     }
 
+    @Test(arguments: ["x*", "x*-1", "x*+1", "x*1a", "x*00", "x*99999999999999999999"])
+    func `a section number is a decimal number without a sign or a leading zero`(name: String) {
+        #expect(throws: IETF.RFC.`2231`.Parameter.Error.invalidSectionNumber("\(name)*")) {
+            try IETF.RFC.`2231`.Parameters([(name: "\(name)*", value: "''a")])
+        }
+    }
+
+    @Test
+    func `an escape that the value ends in is refused`() {
+        for value in ["''%", "''%4", "''a%C3%"] {
+            #expect(throws: IETF.RFC.`2231`.Parameter.Error.invalidPercentEncoding("x")) {
+                try IETF.RFC.`2231`.Parameters([(name: "x*", value: value)])
+            }
+        }
+    }
+
     @Test
     func `an extended value without its quotes is refused`() {
         #expect(throws: IETF.RFC.`2231`.Parameter.Error.missingCharsetDelimiter("x")) {
@@ -135,5 +151,43 @@ extension `IETF.RFC.2231.Parameters Tests`.Test.`Edge Case` {
 
         #expect(parameters["x"]?.charset == nil)
         #expect(parameters["x"]?.language == nil)
+    }
+
+    @Test
+    func `an empty value has no octets`() throws {
+        let parameters = try IETF.RFC.`2231`.Parameters([(name: "x*", value: "''"), (name: "y", value: "")])
+
+        #expect(parameters["x"]?.value == [])
+        #expect(parameters["y"]?.value == [])
+    }
+
+    @Test
+    func `the first of two plain forms counts`() throws {
+        let parameters = try IETF.RFC.`2231`.Parameters([(name: "x", value: "a"), (name: "X", value: "b")])
+
+        #expect(`IETF.RFC.2231.Parameters Tests`.Test.text(parameters["x"]) == "a")
+    }
+
+    @Test
+    func `a quote in a later extended section belongs to the value`() throws {
+        let parameters = try IETF.RFC.`2231`.Parameters([(name: "x*0*", value: "utf-8'en'a"), (name: "x*1*", value: "b'c'd%27")])
+
+        #expect(`IETF.RFC.2231.Parameters Tests`.Test.text(parameters["x"]) == "ab'c'd'")
+        #expect(parameters["x"]?.charset == "UTF-8")
+        #expect(parameters["x"]?.language?.value == "en")
+    }
+
+    @Test
+    func `a charset with a space is refused`() {
+        #expect(throws: IETF.RFC.`2231`.Parameter.Error.invalidCharset("x")) {
+            try IETF.RFC.`2231`.Parameters([(name: "x*", value: "utf 8''a")])
+        }
+    }
+
+    @Test
+    func `an escape with a character outside ASCII is refused`() {
+        #expect(throws: IETF.RFC.`2231`.Parameter.Error.invalidPercentEncoding("x")) {
+            try IETF.RFC.`2231`.Parameters([(name: "x*", value: "''%é")])
+        }
     }
 }

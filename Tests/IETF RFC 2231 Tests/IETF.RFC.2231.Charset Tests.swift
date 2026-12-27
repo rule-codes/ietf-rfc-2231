@@ -32,4 +32,12 @@ extension `IETF.RFC.2231.Charset Tests`.Test.Unit {
         #expect(charset.name == "UTF-8")
         #expect(charset.language == nil)
     }
+
+    @Test(arguments: ["UTF-8*", "*en"])
+    func `a star without a charset before it or a language after it stays in the name`(name: String) throws {
+        let charset = IETF.RFC.`2231`.Charset(try IETF.RFC.`2045`.Charset(name))
+
+        #expect(charset.name == name)
+        #expect(charset.language == nil)
+    }
 }
