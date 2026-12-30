@@ -10,7 +10,7 @@ extension IETF.RFC.`2231`.Parameters {
         let sections = try attributes.map { attribute throws(IETF.RFC.`2231`.Parameter.Error) in
             try IETF.RFC.`2231`.Parameter.Section(attribute: attribute.name, value: attribute.value)
         }
-        let grouped = Dictionary(grouping: sections, by: \.name)
+        let grouped = Dictionary(grouping: sections, by: { $0.name })
         var values: [String: IETF.RFC.`2231`.Parameter] = [:]
         for (name, group) in grouped {
             values[name] = try Self.parameter(name, group)
@@ -35,7 +35,7 @@ extension IETF.RFC.`2231`.Parameters {
         }
         let plain = sections.prefix(1)
         let extended = sections.drop { !$0.isExtended }.prefix(1)
-        let chosen = numbered.isEmpty ? Array(extended.isEmpty ? plain : extended) : numbered.map(\.section)
+        let chosen = numbered.isEmpty ? Array(extended.isEmpty ? plain : extended) : numbered.map { $0.section }
         var charset: IETF.RFC.`2045`.Charset?
         var language: IETF.RFC.`5646`.Tag?
         var octets: [Byte] = []
