@@ -18,7 +18,7 @@ extension `IETF.RFC.2231.Parameters Tests` {
         struct `Edge Case` {}
 
         static func text(_ parameter: IETF.RFC.`2231`.Parameter?) -> String? {
-            parameter.map { String(decoding: $0.value.map(\.bitPattern), as: UTF8.self) }
+            parameter.map { String(decoding: $0.value, as: UTF8.self) }
         }
     }
 }
